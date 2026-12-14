@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scalability（スケーラビリティ）ヘルプ | Salesforce</title>
+<style>
+  :root{
+    --blue:#0176d3; --blue-dark:#014486; --navy:#032d60; --sky:#eaf5fe;
+    --ink:#181818; --gray:#54698d; --line:#e5e5e5; --bg:#f3f6f9; --card:#fff;
+    --ok:#2e844a; --okbg:#ebf7ee; --warn:#8f5c00; --warnbg:#fdf4e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Salesforce Sans","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header.top{background:linear-gradient(120deg,var(--navy),var(--blue-dark));color:#fff;padding:34px 24px 30px}
+  header.top .wrap{max-width:1180px;margin:0 auto}
+  .crumb{font-size:12.5px;color:#bcd9f5;margin-bottom:14px}
+  .crumb a{color:#bcd9f5}
+  header.top h1{margin:0 0 10px;font-size:30px;font-weight:700;letter-spacing:.01em}
+  header.top p{margin:0;max-width:820px;font-size:15px;color:#e4f0fb}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11.5px;padding:3px 10px;border-radius:20px;margin-top:14px}
+  .layout{max-width:1180px;margin:0 auto;display:flex;gap:34px;padding:30px 24px 70px}
+  nav.side{flex:0 0 240px;position:sticky;top:20px;align-self:flex-start;max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px}
+  nav.side .grp{font-weight:700;color:var(--navy);margin:18px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  nav.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--gray);border-left:2px solid transparent}
+  nav.side a:hover{background:var(--sky);color:var(--blue-dark);text-decoration:none}
+  main{flex:1;min-width:0}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 30px;margin-bottom:22px;scroll-margin-top:16px}
+  section h2{margin:0 0 6px;font-size:22px;color:var(--navy);display:flex;align-items:center;gap:10px}
+  section h2 .ic{font-size:22px}
+  section .lead{color:var(--gray);margin:0 0 18px;font-size:14.5px}
+  h3{font-size:16.5px;color:var(--blue-dark);margin:22px 0 8px}
+  p{margin:0 0 12px}
+  ul{margin:0 0 12px;padding-left:22px}
+  li{margin:4px 0}
+  code{background:#f1f4f8;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px}
+  .edition{display:flex;gap:10px;align-items:flex-start;background:var(--sky);border:1px solid #cfe6fb;border-radius:8px;padding:12px 16px;font-size:13px;color:var(--navy);margin-bottom:18px}
+  .edition b{color:var(--blue-dark)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:8px 0 4px}
+  .feat{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fbfdff}
+  .feat h4{margin:0 0 6px;font-size:15px;color:var(--navy)}
+  .feat p{margin:0;font-size:13.5px;color:var(--gray)}
+  .note{background:var(--warnbg);border:1px solid #f2dcaf;border-radius:8px;padding:12px 16px;font-size:13px;color:var(--warn);margin:14px 0}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+  .steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--line)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .steps li b{color:var(--navy)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--sky);color:var(--navy);font-weight:700}
+  .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .res a{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff;font-size:13.5px}
+  .res a:hover{border-color:var(--blue);background:var(--sky);text-decoration:none}
+  .res .k{display:block;font-size:11px;color:var(--gray);margin-bottom:3px}
+  footer{max-width:1180px;margin:0 auto;padding:24px;color:var(--gray);font-size:12px;border-top:1px solid var(--line)}
+  details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fbfdff}
+  details summary{cursor:pointer;padding:11px 16px;font-weight:700;color:var(--navy);font-size:14px}
+  details .body{padding:2px 18px 12px;font-size:14px}
+  @media(max-width:860px){.layout{flex-direction:column}nav.side{position:static;flex:none;max-height:none;display:flex;flex-wrap:wrap;gap:4px}nav.side .grp{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="crumb"><a href="https://help.salesforce.com/s/articleView?id=xcloud.scalability_overview.htm&type=5">Salesforce Help</a> &rsaquo; Docs &rsaquo; Scalability</div>
+    <h1>Scalability（スケーラビリティ）</h1>
+    <p>Apex の最初の1行から大規模ロールアウトまで。組織のトラフィックデータと AI 分析を共通基盤に、性能問題の診断・コード最適化・本番前の検証を行う Salesforce のスケーラビリティ製品群をまとめました。</p>
+    <span class="badge">Scale Center ／ Scale Test ／ ApexGuru ／ Agentforce for Scale</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="目次">
+  <div class="grp">はじめに</div>
+  <a href="#overview">概要</a>
+  <a href="#map">製品の使い分け</a>
+  <a href="#journey">活用の流れ</a>
+  <div class="grp">Scale Center</div>
+  <a href="#sc">Scale Center とは</a>
+  <a href="#sc-features">主な機能</a>
+  <a href="#sc-alerts">アラート設定</a>
+  <a href="#sc-pe">Platform Events 調査</a>
+  <a href="#sc-insights">Scale Insights</a>
+  <div class="grp">Scale Test</div>
+  <a href="#st">Scale Test とは</a>
+  <a href="#st-features">機能一覧</a>
+  <a href="#st-steps">実施手順</a>
+  <a href="#st-limits">制限と推奨</a>
+  <div class="grp">AI・コード分析</div>
+  <a href="#apexguru">ApexGuru</a>
+  <a href="#af">Agentforce for Scale</a>
+  <div class="grp">リファレンス</div>
+  <a href="#resources">公式リンク</a>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2><span class="ic">📘</span>概要</h2>
+  <p class="lead">Plan（計画）・Build（構築）・Test（検証）・Monitor（監視）を、AI と統合パフォーマンスツールで支える製品群です。</p>
+  <p>Salesforce Scalability スイートは、性能問題の診断、コードの最適化、本番前の実装検証を行うツール群です。開発ライフサイクル全体（最初の Apex から最後の大規模ロールアウトまで）をカバーし、<b>組織のトラフィックデータ</b>と <b>AI 支援の分析</b>という共通基盤を使って、最高の効率を実現します。</p>
+  <div class="grid">
+    <div class="feat"><h4>🔍 Scale Center</h4><p>組織のパフォーマンス指標を見て、スケール問題の根本原因を開発の早い段階で診断・対処する。</p></div>
+    <div class="feat"><h4>🧪 Scale Test</h4><p>本番ピーク相当の負荷を、本番に近いサンドボックスで再現。ロールアウト前に検証する。</p></div>
+    <div class="feat"><h4>🧠 ApexGuru</h4><p>AI/ML で Apex コードを解析し、アンチパターンや未使用・重複コードを見つけて改善案を提示。</p></div>
+    <div class="feat"><h4>💬 Agentforce for Scale</h4><p>会話型 AI で組織のパフォーマンスを監視・分析。上記3製品の画面内から使える。</p></div>
+  </div>
+</section>
+
+<section id="map">
+  <h2><span class="ic">🧭</span>製品の使い分け</h2>
+  <p class="lead">「いま何をしたいか」で選ぶ早見表です。</p>
+  <table>
+    <tr><th>やりたいこと</th><th>使うもの</th><th>ポイント</th></tr>
+    <tr><td>本番組織の性能を常時把握し、遅い・エラーの原因を調べたい</td><td><b>Scale Center</b></td><td>主要エディションで無料。有効化から数時間でメトリクスが表示される。</td></tr>
+    <tr><td>大型キャンペーンや大規模ロールアウト前に負荷テストをしたい</td><td><b>Scale Test</b></td><td>有償アドオン（Full Sandbox 必須）。本番ピークが 120 RPS 超の見込みなら推奨。</td></tr>
+    <tr><td>Apex コードの無駄・重複・危ないパターンを洗い出したい</td><td><b>ApexGuru</b></td><td>静的解析ベース。Setup・Scale Center・IDE・CLI など複数の入口がある。</td></tr>
+    <tr><td>画面を探し回らず、対話で診断・監視したい</td><td><b>Agentforce for Scale</b></td><td>Scale Center / Scale Test のライセンス + 追加 SKU が必要。</td></tr>
+  </table>
+</section>
+
+<section id="journey">
+  <h2><span class="ic">🛣️</span>活用の流れ（全体像）</h2>
+  <p class="lead">公式の記載を基に、製品どうしのつながりを整理した例です（流れの図式化は本ページでの整理）。</p>
+  <ol class="steps">
+    <li><b>Scale Center を有効化</b>：本番組織で「Enable Scale Center」をオン。数時間でメトリクスが貯まり始める。</li>
+    <li><b>現状把握</b>：Org Overview で直近のピーク時間帯の RPS、Row Lock・同時実行 Apex エラーなどを確認。</li>
+    <li><b>原因調査・改善</b>：Performance Analysis や Scale Insights（ApexGuru・Database・Report など）で根本原因を特定して修正。</li>
+    <li><b>テスト計画</b>：Scale Center のトラフィックデータ（View Server Side Traffic 等）を使って Scale Test のスクリプトとデータを設計。</li>
+    <li><b>Trial Run → 本番テスト</b>：小さな試走で精度（90% 以上）と目標 RPS を確定 → スロットを予約してフル負荷テスト。</li>
+    <li><b>結果分析 → 再テスト</b>：Governor Limit Hits や Apex Performance を見て最適化し、次回テストへ。</li>
+  </ol>
+</section>
+
+<section id="sc">
+  <h2><span class="ic">🔍</span>Scale Center とは</h2>
+  <p class="lead">スケール問題の根本原因を、開発サイクルの早い段階で診断して対処するためのツール。組織のパフォーマンス指標の確認とレポート分析ができます。</p>
+  <h3>アクセス方法</h3>
+  <ul>
+    <li>Setup の「クイック検索」に <code>Scale</code> と入力し、<b>Scale Center</b> をクリック。</li>
+    <li>組織で使うには <b>Enable Scale Center</b> をオン。パフォーマンス指標は数時間以内に表示されます。</li>
+  </ul>
+  <h3>留意事項</h3>
+  <ul>
+    <li>Salesforce Lightning で一般提供（GA）。</li>
+    <li>Full Sandbox および本番組織で<b>無料</b>。対象は Unlimited / Enterprise / Professional / Signature の各エディションと Scale Test 利用者。Partner Large Data Volume（LDV）組織も利用可。</li>
+    <li><b>EU Operating Zone と Government Cloud Plus では利用不可</b>。</li>
+    <li>URL などの項目を非表示／再表示できる機能がありますが、<b>Scale Center ユーザー全員</b>がそれらの項目と含まれる顧客データを閲覧できます。</li>
+    <li>Scale Center は他のサービスとは<b>別のインフラ</b>で動作し、プライバシー／セキュリティ保護や物理的なホスト場所が異なる場合があります。</li>
+  </ul>
+  <h3>標準ユーザーへの付与</h3>
+  <p>システム管理者以外には <b>Scale Center Standard Permission Set</b> で許可します。追加で <b>5ユーザー</b>まで有効化でき、使用中ライセンスは Company Information の Permission Set Licenses で管理者のみ確認できます。</p>
+  <ol class="steps">
+    <li>Setup → 管理 → ユーザー → <b>権限セット</b></li>
+    <li><b>Scale Center Standard Permission Set</b> をクリック</li>
+    <li><b>割り当ての管理</b>（Manage Assignments）をクリック</li>
+    <li><b>割り当てを追加</b>（Add Assignments）をクリック</li>
+    <li>1人以上のユーザーを選択</li>
+    <li><b>割り当て</b>をクリックして保存</li>
+  </ol>
+</section>
+
+<section id="sc-features">
+  <h2><span class="ic">🗂️</span>Scale Center の主な機能</h2>
+  <p class="lead">Scale Center 配下の記事を機能別に整理しました。</p>
+  <table>
+    <tr><th>機能</th><th>内容</th></tr>
+    <tr><td>What's New</td><td>Scale Center の最新アップデート・新機能の確認。</td></tr>
+    <tr><td>Org Overview</td><td>組織の健全性を監視し、ピーク使用を特定、最適化の推奨を確認。</td></tr>
+    <tr><td>Alerts</td><td>重要メトリクスのしきい値超過をメールで通知。</td></tr>
+    <tr><td>Org Performance（指標の表示・比較）</td><td>組織のパフォーマンスを監視・分析。</td></tr>
+    <tr><td>Performance Analysis</td><td>エラーやスパイクのトラブルシュート用に、パフォーマンス分析レポートを作成。</td></tr>
+    <tr><td>Platform Events Investigations</td><td>大量のプラットフォームイベントの発行／配信パターンなどを可視化。</td></tr>
+    <tr><td>Apply Scale Insights</td><td>Apex・レポート・検索などへのインサイトと、DB／デプロイの推奨。</td></tr>
+  </table>
+  <h3>Org Overview の見方</h3>
+  <ol class="steps">
+    <li>Setup のクイック検索で <code>Scale Center</code> → <b>Org Overview</b></li>
+    <li><b>Summary of Peak Hour</b>（先週のピーク時間帯の要約）で、最高 RPS と、Row Lock・Concurrent Apex エラーなどの異常を確認</li>
+    <li><b>Analyze Critical Issues</b> をクリックして、上位の性能ボトルネックをスキャン</li>
+  </ol>
+  <table>
+    <tr><th>インサイト</th><th>意味</th></tr>
+    <tr><td>Slow Apex Classes</td><td>平均実行時間が長く支配的な Apex エントリポイント。短縮することで障害を防ぎ、UX を改善。</td></tr>
+    <tr><td>Expensive SOQL Queries</td><td>DB CPU 時間への寄与が大きいクエリ。修正でアプリの DB 効率とスケーラビリティが向上。</td></tr>
+    <tr><td>Critical Apex Errors</td><td>解消することで悪い UX を減らし、システム全体の効率を高められるエラー。</td></tr>
+  </table>
+  <div class="note">優先すべきは、平均実行時間や発生件数が突出している重大な問題です。</div>
+</section>
+
+<section id="sc-alerts">
+  <h2><span class="ic">🔔</span>アラート設定（Configure Alerts）</h2>
+  <p class="lead">重要な組織メトリクスがしきい値を超えたら通知を受け取ります。</p>
+  <ul>
+    <li><b>システム管理者のみ</b>がアラートページにアクセス・設定できます。</li>
+    <li>非 Signature のお客様向けの機能です。Signature のお客様は、Signature Success Plan の Proactive Monitoring（ProM）を引き続き利用します。</li>
+    <li>通知先メールアドレスは<b>1つ</b>のみ。複数人に送るにはグループアドレスを使います。</li>
+    <li>しきい値に達すると、詳細分析を実行するリンク付きのメールが届きます（調査タイプと期間は自動入力）。</li>
+    <li>変更履歴は、アラート設定ページの <b>See Change History</b> から確認できます。</li>
+  </ul>
+  <ol class="steps">
+    <li>Setup → <code>Scale Center</code> → <b>Alerts</b></li>
+    <li><b>Set Up Alerts</b> をクリック</li>
+    <li>監視したいアラートを選択</li>
+    <li><b>Recipient Email Address</b> にメールアドレスを入力</li>
+    <li><b>Save</b>（有効になるまで数分かかることがあります）</li>
+  </ol>
+  <table>
+    <tr><th>アラート種別</th><th>説明</th></tr>
+    <tr><td>Row Lock Timeout Errors</td><td>複数のプロセスが同じレコードを同時更新しようとしてタイムアウト上限を超える。主な原因：親子のデータスキュー、失敗する API／Apex トリガー、メール-to-ケースの同時更新。</td></tr>
+    <tr><td>Asynchronous Apex Executions Limit</td><td>処理待ちのバックグラウンドタスクが上限に達する。主な原因：非効率な Apex や不適切な API 呼び出し設計。</td></tr>
+    <tr><td>Database CPU Consumption Throttles</td><td>DB リクエストがしきい値より遅い（コンパイルや外部コールアウトの時間は除く）。</td></tr>
+  </table>
+</section>
+
+<section id="sc-pe">
+  <h2><span class="ic">📡</span>Platform Events 調査</h2>
+  <p class="lead">大量のプラットフォームイベントの発行・配信パターン、実行時間の内訳、上限消費、ユーザー／サブスクライバー別の内訳を可視化します。</p>
+  <ul>
+    <li>すでに収集されているプラットフォームのテレメトリを使うため、<b>サブスクライバーを追加せず、Platform Events の割り当て・上限も消費しません</b>。</li>
+    <li>Scale Center を有効にする以外のセットアップは不要です。</li>
+  </ul>
+  <h3>実行方法</h3>
+  <p><b>Performance Analysis から：</b>Setup → <code>Scale Center</code> → <b>Performance Analysis</b> → <b>New Analysis</b> → タイプで <b>Platform Events</b> を選択 → タイムゾーン・開始日・終了日を選択 → 名前を付けて <b>Submit</b>。</p>
+  <p><b>Org Performance のエラーチャートから：</b>Setup → <code>Scale Center</code> → <b>Org Performance</b> → エラーチャートでスパイクをクリック → ドロップダウンから <b>Platform Events</b> → 名前を付けて <b>Submit</b>。</p>
+  <table>
+    <tr><th>カテゴリ</th><th>内容</th></tr>
+    <tr><td>Key Takeaways</td><td>期間内の最重要な発見（上限の余裕、発行側／購読側のボトルネック、次のステップ）の要約。</td></tr>
+    <tr><td>Publishers</td><td>発行元タイプ（Apex／Flow）別の実行時間内訳。発行処理の所要時間の大半は、イベントバスではなく周辺の Apex 実行に由来する。</td></tr>
+    <tr><td>Subscribers</td><td>サブスクライバー別の配信パフォーマンス。1実行あたりのイベント数が少ない場合、バッチ処理を活かせていない。</td></tr>
+    <tr><td>Limits</td><td>1時間あたりの発行上限と、ローリング24時間の配信上限の使用率（それぞれ別の割り当て）。トピックにサブスクライバーを追加すると、発行ではなく配信の消費が増える。</td></tr>
+    <tr><td>Breakdown</td><td>ユーザー／インテグレーション／トピック別のボリューム。アクティブなサブスクライバーがいないのに発行されたイベントは「不要な上限消費」として示される。</td></tr>
+    <tr><td>Runtime</td><td>発行・配信の平均実行時間の推移。配信が継続してバッチあたり5秒を超える場合は、サブスクライバーのロジックを非同期処理へ移すべき。</td></tr>
+  </table>
+</section>
+
+<section id="sc-insights">
+  <h2><span class="ic">💡</span>Scale Insights（Apply Scale Insights）</h2>
+  <p class="lead">Apex、レポート、検索などに関するインサイトと、データベース／デプロイの推奨を確認できます。</p>
+  <div class="grid">
+    <div class="feat"><h4>ApexGuru Insights</h4><p>AI/ML で Apex を解析し、アンチパターン・未使用／重複コードを検出。</p></div>
+    <div class="feat"><h4>Database Insights</h4><p>高コストな SOQL を修正し、DB 時間を削減。</p></div>
+    <div class="feat"><h4>Deployment Insights</h4><p>デプロイ前後の性能を比較し、直近の変更による劣化を特定。</p></div>
+    <div class="feat"><h4>Governor Limit Insights</h4><p>ガバナ制限の使用状況を監視し、性能に影響が出る前に対処。</p></div>
+    <div class="feat"><h4>Lightning Experience Insights</h4><p>カスタム Lightning ページ／コンポーネントの性能を分析。Performance / Usage Insights ダッシュボードで確認。</p></div>
+    <div class="feat"><h4>Multi-Framework Insights（Beta）</h4><p>よく使われる Multi-Framework アプリの性能を測定。過去7日間のページビュー上位10アプリを表示。</p></div>
+    <div class="feat"><h4>Report Insights</h4><p>遅いレポートを特定して改善。</p></div>
+    <div class="feat"><h4>Search Insights</h4><p>検索パフォーマンスの推奨を取得。</p></div>
+  </div>
+</section>
+
+<section id="st">
+  <h2><span class="ic">🧪</span>Scale Test とは</h2>
+  <p class="lead">指標を使ってスケールテストを計画し、サンドボックスのインスタンスカレンダーに枠を予約して、本番ピーク負荷でテストします。直近のテスト結果どうしの比較も可能です。</p>
+  <h3>アクセス方法</h3>
+  <p>利用開始はカスタマーサクセス担当またはアカウントエグゼクティブへ連絡。Setup のクイック検索に <code>Scale</code> と入力し、<b>Scale Test</b> をクリックします。</p>
+  <h3>留意事項</h3>
+  <ul>
+    <li>本番のピークトラフィックが <b>120 RPS（Requests Per Second）超</b>になる見込みなら Scale Test を推奨。大規模ロールアウトやピークイベントの前に、問題なくスケールできるか検証できます。</li>
+    <li><b>Full Sandbox を持つ顧客向けの有償アドオン</b>。</li>
+    <li>本番が Hyperforce でなくても、<b>サンドボックスが Hyperforce</b> なら利用可能。</li>
+    <li>Hyperforce の<b>シンガポールを除く全リージョン</b>で利用可能。</li>
+    <li>テスト中は、デバッグ用にユーザー認証情報・セッション情報・リクエスト／レスポンスデータ・スクリーンショットなどの技術データを一時的に取得します。テストが動く AWS リージョンに保存され、<b>ライブ監視データは30日、テスト後の成果物は180日</b>で自動削除されます。</li>
+    <li>サンドボックスで MFA が必須の場合、Scale Test がトラフィック生成に使う <b>IP アドレス範囲を許可リストに追加</b>してください。</li>
+  </ul>
+</section>
+
+<section id="st-features">
+  <h2><span class="ic">🧰</span>Scale Test の機能一覧</h2>
+  <p class="lead">テスト計画から結果レポートまでの各機能です。</p>
+  <table>
+    <tr><th>機能</th><th>内容</th></tr>
+    <tr><td>Test Plan Creation（テスト計画）</td><td>本番組織の Scale Center を有効にしてもらい、その性能データでテストを計画。ページ表示時間（Experienced Page Time：EPT）を確認して最適化し、<b>View Server Side Traffic</b> でトリガーやプラットフォームイベントなどのバックエンド処理も把握してスクリプト・テストデータに含める。ユーザーファイルのユーザーは有効なサンドボックスアカウントが必要（専用の負荷テスト用アカウントで可。実在の従業員アカウントでなくてよい）。ファイルは Git にコミットする前に暗号化する。</td></tr>
+    <tr><td>Test Environment Setup</td><td>GitHub から JMeter／Playwright のワークロードスクリプトをインポートし、テスト可能か検証。</td></tr>
+    <tr><td>Trial Runs（試走）</td><td>小規模ベースラインテストでスクリプトの再現精度を確認し、目標 RPS を算出。<b>予約には、直近15日以内に Available ステータスの Trial Run が必須</b>。</td></tr>
+    <tr><td>Test Scheduler</td><td>空き枠の確認と予約。枠の間、サンドボックスのインフラを特定の本番インスタンス相当にアップグレード・強化する。新規予約は<b>2週間前まで</b>、キャンセルは<b>1週間前まで</b>に必要。削除／キャンセル後は画面を更新して反映を確認。</td></tr>
+    <tr><td>Load Generation</td><td>JMeter／Playwright スクリプトで本番に近いサンドボックスにトラフィックを再現し、ガバナ制限違反を検出、ピーク前にアプリ性能を検証。</td></tr>
+    <tr><td>Test Execution</td><td>枠終了後、直近2〜3回のテストの指標を比較して次回を最適化。<b>Open in Scale Center</b> から他のインサイトへ。将来のテスト準備用の任意チェックリストもある。</td></tr>
+    <tr><td>Live Monitoring</td><td>実行中に、リアルタイムの指標・ログ・エラー・スクリーンショットを確認。</td></tr>
+    <tr><td>Test Reports</td><td>テスト完了後、主要結果をまとめたレポートを生成。次回の最適化の指針に。</td></tr>
+  </table>
+</section>
+
+<section id="st-steps">
+  <h2><span class="ic">🚀</span>Scale Test の実施手順</h2>
+  <p class="lead">Phase 1: 環境準備（Trial Run）→ Phase 2: 予約 → Phase 3: 実行・分析 の3段階です。</p>
+  <h3>Phase 1：Trial Run（試走）</h3>
+  <ol class="steps">
+    <li>Scale Test の <b>Test Environment Setup</b> → <b>Manage Workloads</b>。GitHub リポジトリ URL とパーソナルアクセストークンを入力し、<b>Fetch Workloads</b>。インポートしたワークロードが <b>Valid</b> であることを確認。</li>
+    <li><b>Trial Runs</b> を選択。試走の名前を入力（Org ID は自動取得、スクリプト不要）して <b>Submit</b>。</li>
+    <li>完了後、UI／DB Read／DB Write／Error Logs の<b>精度</b>を確認。<b>90% 以上</b>なら本番の信頼できる代替とみなせる。試走で出るのは精度（%）のみで、結果ファイルはフルスケールテストでのみ生成される。</li>
+    <li>目標 RPS を算出。
+      <ul>
+        <li><b>本番のベースラインがある場合</b>：試走結果から精度を計算し、フルテストの規模を決定。</li>
+        <li><b>ベースラインがない場合</b>（新機能など）：試走の日時を選び、スケーリング係数を入力。<b>目標 RPS ＝ 基準 RPS × スケーリング係数 ÷ 100%</b>。現在の負荷の2倍なら 200% を入力。</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="note"><b>ベストプラクティス：</b>枠の週まで待たず早めに実施／本番に近いデータと、実際のペルソナ・権限セット・ライセンスを使う／本番ベースラインがあって精度が 90% 未満なら、再予約せずスクリプトとデータを改善して再試走／試走の目標 RPS が、本番テストで実現したい負荷と一致していることを確認。</div>
+  <h3>Phase 2：テストの予約</h3>
+  <p>前提：直近15日以内に <b>Available</b> の試走が1回以上あり、そのスケーリング係数を控えていること。Playwright の場合は、UI 操作を <b>Test Script Recorder</b> で記録してからワークロードとしてインポートします。</p>
+  <ol class="steps">
+    <li><b>Test Scheduler</b> → <b>New Booking</b></li>
+    <li>予約要件を確認して <b>I Acknowledge</b></li>
+    <li>試走日、スケーリング係数、テスト日、テスト名を入力して <b>Submit</b></li>
+  </ol>
+  <h3>Phase 3：実行と分析</h3>
+  <ol class="steps">
+    <li>枠が有効になったら <b>Test Execution</b> → <b>Test Runs</b> タブでワークロードを選び、テスト名を入力して <b>Run</b></li>
+    <li><b>Live Test</b> の <b>View</b> でリアルタイム指標を監視。<b>Suspend / Restart / Terminate</b> で個別タスクを制御可能</li>
+    <li>完了後、<b>Create Report</b> で名前と時間範囲を指定</li>
+    <li>レポートで、ログイン総ユーザー数・平均 RPS・ガバナ制限ヒット数・組織スロットル状況を確認</li>
+    <li><b>Governor Limit Hits</b> 表（SOQL クエリ過多など）を確認し、より大きなテストの前に解消</li>
+    <li><b>Apex Performance</b> でエントリポイント別の CPU／DB 時間分布を確認し、Scale Center の ApexGuru で最適化の指針を得る</li>
+  </ol>
+</section>
+
+<section id="st-limits">
+  <h2><span class="ic">⚠️</span>Scale Test の制限と推奨の使い方</h2>
+  <p class="lead">技術的な制約と、使い方の推奨事項です。</p>
+  <h3>制限事項</h3>
+  <ul>
+    <li>Scale Test 環境は本番の完全な複製ではなく、Salesforce が可能な範囲で作る<b>本番に近い構成</b>。</li>
+    <li>機能は Scale Test ライセンスの購入後に有効化。Restricted Product Approver（RPA）プロセスに一定のリードタイムがかかる。</li>
+    <li>初回訪問時に<b>テレメトリ収集へ自動でオプトイン</b>され、反映まで2〜3日かかる。</li>
+    <li>Load Generation を初めて使う場合、セットアップに<b>2週間以上</b>かかることがある。</li>
+    <li>予約に関する連絡は、アプリ内またはアカウントチームから行われる。</li>
+    <li>インスタンスは隔離環境ではなく、他の顧客が小〜中規模の活動をしている。</li>
+    <li>テスト日は、実際にテストするのと<b>同じサンドボックス</b>でのみ予約可能。</li>
+    <li>予約時に入力する RPS は、実際のテスト統計と一致している必要がある。</li>
+  </ul>
+  <h3>キャパシティ評価（Capacity Evaluation）</h3>
+  <p>更新内容に適した環境かを確認するため、アカウントチームに依頼できます。スケールテストを実施済みなら、その結果を添えると特に有効です。</p>
+  <h3>Signature サポート顧客の Key Event Management（KEM）</h3>
+  <ul>
+    <li>必須ではないが、ピーク日の<b>少なくとも3か月前</b>に Customer Peak Readiness（CPR）レビューを依頼することを推奨。</li>
+    <li>CPR レビューが KEM の関与のきっかけとなり、年間で最も重要なイベントに向けて手厚い支援を受けられる。</li>
+    <li>スケールテストを実施し、結果をピーク日の<b>少なくとも2週間前</b>までに KEM と共有する。</li>
+  </ul>
+</section>
+
+<section id="apexguru">
+  <h2><span class="ic">🧠</span>ApexGuru Insights</h2>
+  <p class="lead">AI/ML モデルで Apex コードを解析し、性能アンチパターン、未使用・重複コードを検出して、具体的な最適化推奨を出します。レポート生成の前に、組織で ApexGuru を有効化してください。</p>
+  <h3>押さえておくこと</h3>
+  <ul>
+    <li><b>エディション・対象</b>：本番または Full Copy Sandbox（Unlimited / Enterprise / Professional / Signature）で有効化が必要。Partner LDV 組織も可。Developer Edition と EU Operating Zone では不可。有効化後は、Developer Hub が本番／Full Copy 組織であれば Developer・Partial Copy Sandbox や Scratch Org でも Code Analyzer 経由で利用可。</li>
+    <li><b>データ保持と信頼</b>：データは<b>30日</b>保持後に削除。Einstein Trust Layer（米国ホスト）で、論理的な組織分離のもと処理。Apex コードが AI モデルの学習に使われたり、LLM 側で保持されたりすることはない。</li>
+    <li><b>スキャン頻度</b>：週に最大3回。処理は通常、組織の規模により数時間で完了。</li>
+    <li><b>アンチパターン</b>：SOQL・DML・CPU・メモリ・文字列操作で<b>24種類以上</b>を検出（リリースごとに追加）。</li>
+    <li><b>Unused Methods の誤検知</b>：実行時追跡ではなく<b>静的解析のみ</b>。<code>System.PageReference</code> のメソッド、インターフェース実装、<code>Type.newInstance()</code> などによる動的呼び出し、マネージドパッケージ内部の呼び出しで誤検知が起こり得る。</li>
+    <li><b>Hyperforce / Government Cloud</b>：Hyperforce は対応（移行前に有効化済みの組織はアクセス維持）。Government Cloud は非対応。</li>
+  </ul>
+  <h3>利用できる入口</h3>
+  <table>
+    <tr><th>入口</th><th>内容</th></tr>
+    <tr><td>Setup</td><td>Scale Insights → ApexGuru Insights で包括的なレポート。</td></tr>
+    <tr><td>Scale Center</td><td>Health Map または ApexGuru タブから。</td></tr>
+    <tr><td>Code Analyzer（VS Code）</td><td>IDE 内で Apex コードをスキャン。</td></tr>
+    <tr><td>Code Analyzer CLI</td><td>コマンドラインで Apex クラスをスキャン。</td></tr>
+    <tr><td>DX MCP・エージェント型 IDE</td><td>Cursor や VS Code などの Agentforce 連携環境で利用。</td></tr>
+    <tr><td>ApexGuru Skills</td><td>Agentforce Vibes などのエージェント面から Apex 性能スキャンを実行。</td></tr>
+    <tr><td>Lightning Experience Insights</td><td>LEX のパフォーマンスレポートから関連する ApexGuru 推奨に自動リンク。遅い Apex アクションのコード推奨と SOQL/DML 分析を確認できる。</td></tr>
+  </table>
+  <h3>レポート生成（Setup）</h3>
+  <ol class="steps">
+    <li>Setup のクイック検索で <code>Scale Insights</code> → <b>ApexGuru Insights</b></li>
+    <li><b>Report Creation Date</b> を選択。ApexGuru がコードを解析し、種類別に推奨修正をまとめる</li>
+  </ol>
+  <h3>インサイトの種類</h3>
+  <table>
+    <tr><th>インサイト</th><th>定義</th></tr>
+    <tr><td>Code Recommendations</td><td>期待される効果順にランク付けされた、sObject 型・メソッド・メモリ最適化の具体的な推奨。</td></tr>
+    <tr><td>SOQL/DML Analysis</td><td>SOQL の最適化と性能問題回避の方法。</td></tr>
+    <tr><td>Expensive Methods</td><td>CPU 時間の 2〜5% を消費するものが「高コスト」、5% 以上が「致命的に高コスト」。</td></tr>
+    <tr><td>Unused Methods</td><td>現在デプロイ済みの Apex から呼ばれていないメソッド。</td></tr>
+    <tr><td>Test Case Insights</td><td>テストカバレッジの分類（Untested／Unasserted／Undertested）、現行と推奨コードを並べた AI 生成テストメソッド、テストのアンチパターン検出。カバレッジの水増し防止にも。</td></tr>
+    <tr><td>Code Duplicates</td><td>ファイル／メソッド／ブロック単位で完全一致・類似の重複 Apex を検出し、削減可能な文字数順に表示。計算式は「1コピーのサイズ × （コピー数 − 1）」。ガバナ制限の余裕確保にも寄与。</td></tr>
+  </table>
+</section>
+
+<section id="af">
+  <h2><span class="ic">💬</span>Agentforce for Scale</h2>
+  <p class="lead">スケーラビリティ製品向けに作られた Agentforce エージェント。性能インサイトを集約し、診断ワークフローを自動化することで、製品を離れずに問題の特定と対処ができます。</p>
+  <div class="grid">
+    <div class="feat"><h4>Org Performance Analysis</h4><p>組織全体のパフォーマンス指標を取得し、Row Lock・Apex Summary・Governor Limit などの診断調査を生成。</p></div>
+    <div class="feat"><h4>Live Scale Test Monitoring</h4><p>実行中のスケールテストの RPS データを分析し、ヘルスレポートを生成。</p></div>
+    <div class="feat"><h4>Default Topic</h4><p>Scale Test・Scale Center・ApexGuru などの一般的な質問に、製品ドキュメントを使って回答。</p></div>
+  </div>
+  <h3>留意事項</h3>
+  <ul>
+    <li>Scale Center または Scale Test のライセンス、<b>PlatformAiAppDevAddOn SKU</b>、<b>Salesforce Foundations</b> が必要。</li>
+    <li>有効化の前に <b>Setup with Agentforce</b> を有効にする（性能関連の Setup ページに Agentforce ボタンが出る）。</li>
+    <li>Agent Builder の <b>Agentforce for Scale テンプレート</b>で作成・有効化する。</li>
+    <li>Agentforce for Scale のアクションは <b>Flex Credits を消費しません</b>。</li>
+  </ul>
+  <h3>セットアップ手順</h3>
+  <ol class="steps">
+    <li><b>Einstein をオン</b>：Setup → <code>Einstein Setup</code> → 「Turn on Einstein」をオン</li>
+    <li><b>Agentforce をオン</b>：Setup → <code>Agentforce Agents</code> → 右上のグローバル <b>Agentforce</b> トグルをオン</li>
+    <li><b>ユーザーへ付与</b>：Users でユーザーを選び、Permission Set License に <b>Agentforce Platform Developer and Admin</b>、Permission Sets に <b>Agentforce Developer and Admin Tools</b> を追加</li>
+    <li><b>Setup with Agentforce</b> を Agentforce Agents ページで有効化</li>
+    <li><b>Agent Builder</b> で New Agent → <b>Agentforce for Scale</b> テンプレートを選び Next → <b>Activate</b>（警告が出たら Ignore and Activate）</li>
+    <li><b>エージェントのアクセス管理</b>：権限セットまたはプロファイルの <b>Enabled Agent Access</b> で、使わせたい Agentforce Employee エージェントを選択して保存</li>
+  </ol>
+</section>
+
+<section id="resources">
+  <h2><span class="ic">🔗</span>公式リンク</h2>
+  <p class="lead">元の公式ヘルプ記事（本文は英語）。</p>
+  <div class="res">
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scalability_overview.htm&type=5"><span class="k">概要</span>Scalability</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_overview.htm&type=5"><span class="k">Scale Center</span>Scale Center</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_enable_standard_users.htm&type=5"><span class="k">権限</span>Enable Scale Center for Standard Users</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_org_overview.htm&type=5"><span class="k">Scale Center</span>Org Overview</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_alerts.htm&type=5"><span class="k">Scale Center</span>Configure Alerts</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_platform_events_investigation.htm&type=5"><span class="k">Scale Center</span>Platform Events Investigations</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_center_apply_scale_insights.htm&type=5"><span class="k">Scale Center</span>Apply Scale Insights</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_test_overview.htm&type=5"><span class="k">Scale Test</span>Scale Test</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_test_trial_runs.htm&type=5"><span class="k">Scale Test</span>Trial Runs</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_test_load_generation.htm&type=5"><span class="k">Scale Test</span>Load Generation</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.scale_test_view_limits_and_usage.htm&type=5"><span class="k">Scale Test</span>Scale Test's Limits and Suggested Usage</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.apexguru_overview.htm&type=5"><span class="k">ApexGuru</span>ApexGuru Insights</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.agentforce_for_scale_overview.htm&type=5"><span class="k">Agentforce</span>Agentforce for Scale</a>
+    <a href="https://help.salesforce.com/s/articleView?id=xcloud.agentforce_for_scale_set_up.htm&type=5"><span class="k">Agentforce</span>Set Up Agentforce for Scale</a>
+    <a href="https://trailhead.salesforce.com/content/learn/trails/explore-scalability"><span class="k">Trailhead</span>Explore Scalability</a>
+    <a href="https://trailhead.salesforce.com/content/learn/modules/scale-center-quick-look"><span class="k">Trailhead</span>Scale Center: Quick Look</a>
+    <a href="https://architect.salesforce.com/well-architected/overview"><span class="k">Architects</span>Well-Architected Framework</a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  出典: Salesforce Help「Scalability」（Release 264.0.0、英語版ドキュメント）と配下の記事を日本語に翻訳・再構成した非公式のまとめです。製品仕様・価格・提供条件の正式な根拠は公式ヘルプを参照してください。収録したのは、概要、Scale Center（概要・標準ユーザー付与・Org Overview・Alerts・Platform Events・Scale Insights 一覧）、Scale Test（概要・Trial Runs・Load Generation・制限と推奨）、ApexGuru 概要、Agentforce for Scale（概要・セットアップ）です。各 Insights の個別手順、Test Script Recorder、Load Generation の上限、各 FAQ などの下位記事は未収録です。「活用の流れ」「製品の使い分け」は公式記載を基にした本ページでの整理です。
+</footer>
+</body>
+</html>
